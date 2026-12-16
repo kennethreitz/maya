@@ -79,7 +79,9 @@ class MayaDT(object):
 
     def __init__(self, epoch):
         super(MayaDT, self).__init__()
-        self._epoch = epoch
+        # MayaDT's resolution is one microsecond, the same as datetime;
+        # anything finer cannot survive a round trip through datetime().
+        self._epoch = round(epoch, 6)
 
     def __repr__(self):
         return "<MayaDT epoch={}>".format(self._epoch)
@@ -93,30 +95,30 @@ class MayaDT(object):
 
     @validate_class_type_arguments("==")
     def __eq__(self, maya_dt):
-        return int(self._epoch) == int(maya_dt._epoch)
+        return self._epoch == maya_dt._epoch
 
     @validate_class_type_arguments("!=")
     def __ne__(self, maya_dt):
-        return int(self._epoch) != int(maya_dt._epoch)
+        return self._epoch != maya_dt._epoch
 
     @validate_class_type_arguments("<")
     def __lt__(self, maya_dt):
-        return int(self._epoch) < int(maya_dt._epoch)
+        return self._epoch < maya_dt._epoch
 
     @validate_class_type_arguments("<=")
     def __le__(self, maya_dt):
-        return int(self._epoch) <= int(maya_dt._epoch)
+        return self._epoch <= maya_dt._epoch
 
     @validate_class_type_arguments(">")
     def __gt__(self, maya_dt):
-        return int(self._epoch) > int(maya_dt._epoch)
+        return self._epoch > maya_dt._epoch
 
     @validate_class_type_arguments(">=")
     def __ge__(self, maya_dt):
-        return int(self._epoch) >= int(maya_dt._epoch)
+        return self._epoch >= maya_dt._epoch
 
     def __hash__(self):
-        return hash(int(self.epoch))
+        return hash(self._epoch)
 
     def __add__(self, duration):
         return self.add(seconds=_seconds_or_timedelta(duration).total_seconds())
@@ -362,7 +364,7 @@ class MayaDT(object):
 
     @property
     def epoch(self):
-        return int(self._epoch)
+        return self._epoch
 
     # Human Slang Extras
     # ------------------

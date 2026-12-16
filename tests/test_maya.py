@@ -311,6 +311,24 @@ def test_rfc3339_epoch():
     assert mdt.epoch == mdt2.epoch
 
 
+def test_epoch_preserves_microseconds():
+    mdt = maya.MayaDT(epoch=1527031930.399905)
+    assert mdt.epoch == 1527031930.399905
+
+
+def test_comparisons_preserve_microseconds():
+    m1 = maya.MayaDT(epoch=1527031930.399905)
+    m2 = maya.MayaDT(epoch=1527031930.399909)
+    assert m1 != m2
+    assert not (m1 == m2)
+    assert m1 < m2
+    assert m1 <= m2
+    assert m2 > m1
+    assert m2 >= m1
+    assert hash(m1) != hash(m2)
+    assert m2 - m1 == maya.dt.timedelta(microseconds=4)
+
+
 def test_rfc3339_format():
     rfc3339 = maya.MayaDT.rfc3339(maya.when("2016-01-01T12:03:03Z"))
     # it's important that the string has got a "max 1-digit millis" fragment
