@@ -786,8 +786,16 @@ def parse(string, timezone="UTC", day_first=False, year_first=True, strict=False
     options["year_first"] = year_first
     options["strict"] = strict
 
+    text = str(string)
+    if not strict and text.rstrip().endswith(("GMT", ")")):
+        # In an RFC 2822 date, GMT means +0000 and a name following a
+        # numeric offset is a comment. Otherwise dateutil can select the
+        # host's local zone, which Pendulum queries without a date.
+        text = re.sub(r"([+-]\d{2}:?\d{2})\s+\([A-Za-z]+\)\s*$", r"\1", text)
+        text = re.sub(r"(?<=\d{2}:\d{2})\s+GMT\s*$", " +0000", text)
+
     try:
-        parsed_dt = pendulum.parse(str(string), **options)
+        parsed_dt = pendulum.parse(text, **options)
     except pendulum.parsing.exceptions.ParserError as exc:
         try:
             parsed = _parse_iso8601(str(string))
