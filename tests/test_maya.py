@@ -20,6 +20,28 @@ def test_rfc2822(string, expected):
     assert r == d.rfc2822()
 
 
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="requires time.tzset")
+@pytest.mark.parametrize(
+    "string,expected",
+    [
+        ("Tue, 22 May 2018 16:37:09 +01:00 (BST)", "2018-05-22T15:37:09Z"),
+        ("Mon, 02 Mar 2020 00:00:00 GMT", "2020-03-02T00:00:00Z"),
+        ("Wed, 02 Sep 2020 00:00:00 GMT", "2020-09-02T00:00:00Z"),
+        ("Thu, 31 Dec 2020 23:30:00 -0330 (GMT)", "2021-01-01T03:00:00Z"),
+    ],
+)
+def test_rfc2822_local_zone_names(monkeypatch, string, expected):
+    try:
+        with monkeypatch.context() as patch:
+            patch.setenv("TZ", "Europe/London")
+            time.tzset()
+            parsed = maya.parse(string)
+    finally:
+        time.tzset()
+
+    assert parsed.iso8601() == expected
+
+
 @pytest.mark.parametrize(
     "string,expected", [("February 21, 1994", "1994-02-21T00:00:00Z")]
 )
