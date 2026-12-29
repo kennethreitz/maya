@@ -365,6 +365,10 @@ def test_intervals():
     now = maya.now()
     tomorrow = now.add(days=1)
     assert len(list(maya.intervals(now, tomorrow, 60 * 60))) == 24
+    with pytest.raises(ValueError):
+        list(maya.intervals(now, tomorrow, 0))
+    with pytest.raises(ValueError):
+        list(maya.intervals(now, tomorrow, timedelta(seconds=-1)))
 
 
 @pytest.mark.usefixtures("frozen_now")
