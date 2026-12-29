@@ -846,6 +846,8 @@ def intervals(start, end, interval):
     at a given interval (seconds or timedelta).
     """
     interval = _seconds_or_timedelta(interval)
+    if interval <= dt.timedelta(seconds=0):
+        raise ValueError("cannot use a non-positive interval")
     current_timestamp = start
     while current_timestamp.epoch < end.epoch:
         yield current_timestamp
