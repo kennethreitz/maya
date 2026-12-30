@@ -617,7 +617,7 @@ class MayaInterval(object):
             raise ValueError("cannot call split with a non-positive timedelta")
 
         start = self.start
-        while start < self.end:
+        while     start < self.end:
             if start + duration <= self.end:
                 yield MayaInterval(start, start + duration)
 
@@ -656,10 +656,18 @@ class MayaInterval(object):
         """Returns the intersection between two intervals."""
         start = max(self.start, maya_interval.start)
         end = min(self.end, maya_interval.end)
-        either_instant = self.is_instant or maya_interval.is_instant
-        instant_overlap = self.start == maya_interval.start or start <= end
-        if (either_instant and instant_overlap) or (start < end):
+        if start < end:
             return MayaInterval(start, end)
+        either_instant = self.is_instant or maya_interval.is_instant
+        # An instant intersects only if it lies before the exclusive end,
+        # unless both intervals are the same instant.
+        if either_instant and start == end:
+            if (
+                start < self.end
+                or start < maya_interval.end
+                    or self.start == maya_interval.start
+            ):
+                return MayaInterval(start, end)
 
     @validate_arguments_type_of_function()
     def contains(self, maya_interval):
