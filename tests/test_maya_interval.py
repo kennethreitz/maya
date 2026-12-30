@@ -72,6 +72,8 @@ def test_interval_init_end_duration():
         (1, 3, 1, 1, (1, 1)),
         (2, 3, 1, 1, None),
         (1, 3, 2, 2, (2, 2)),
+            (1,3,3,3,None),
+            (3,3,1,3,None),
     ),
     ids=(
         "overlapping",
@@ -85,6 +87,8 @@ def test_interval_init_end_duration():
         "instant overlapping start only (left)",
         "instant disjoint (left)",
         "instant overlapping (left)",
+            "instant on exclusive end",
+            "instant on exclusive end (left)",
     ),
 )
 def test_interval_intersection(
