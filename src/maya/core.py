@@ -5,6 +5,7 @@ import email.utils
 import time
 import functools
 import datetime as dt
+from calendar import timegm as _timegm
 
 import re
 import pytz
@@ -218,7 +219,7 @@ class MayaDT(object):
 
         It's assumed to be from gmtime().
         """
-        struct_time = time.mktime(struct) - utc_offset(struct)
+        struct_time = _timegm(struct)
         dtime = dt.datetime.fromtimestamp(struct_time, timezone)
         return klass(klass.__dt_to_epoch(dtime))
 
