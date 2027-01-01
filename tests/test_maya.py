@@ -77,6 +77,20 @@ def test_struct():
     assert m.datetime() == dt
 
 
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="requires time.tzset()")
+@pytest.mark.parametrize("tz", ["Asia/Kathmandu", "Pacific/Apia"])
+def test_from_struct_before_local_offset_change(monkeypatch, tz):
+    # These zones changed their standard offset after 1980.
+    epoch = calendar.timegm((1980, 1, 1, 0, 0, 0))
+    try:
+        with monkeypatch.context() as patch:
+            patch.setenv("TZ", tz)
+            time.tzset()
+            assert maya.MayaDT.from_struct(time.gmtime(epoch)).epoch == epoch
+    finally:
+        time.tzset()
+
+
 def test_issue_104():
     e = 1507756331
     t = Datetime.fromtimestamp(e, pytz.UTC).replace(tzinfo=None)
